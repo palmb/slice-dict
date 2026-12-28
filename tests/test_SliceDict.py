@@ -74,6 +74,7 @@ def test_keys(container_or_child, key):
     "key,expected",
     [
         # lists
+        ([], dict()),
         (["a"], dict(a=0)),
         (["a", "b"], dict(a=0, b=0)),
         (pd.Index(["a"]), dict(a=0)),
@@ -107,6 +108,7 @@ def test__getitem__complex_keys(container_or_child, key, expected):
         (["a", "y"], KeyError, "keys ['y'] does not exist"),
         (["x", "y"], KeyError, "keys ['x', 'y'] does not exist"),
         ([T, F], ValueError, r"Boolean indexer has wrong length"),
+        (np.array([], dtype=bool), ValueError, r"Boolean indexer has wrong length"),
         ([T, F, F, F], ValueError, r"Boolean indexer has wrong length"),
         (
             slice("a"),

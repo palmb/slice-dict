@@ -58,6 +58,10 @@ class SliceDict(UserDict):
             except Exception:
                 raise type_err from None  # pragma: no cover
 
+            # An empty key list has no elements from which to infer a mask.
+            if not key and key.dtype != bool:
+                return key
+
             if lib.is_boolean_indexer(key):
                 if len(key) != len(self.keys()):
                     raise ValueError(
@@ -80,7 +84,7 @@ class SliceDict(UserDict):
     def __setitem__(self, key, value):
         """Sets a value or a collection of values."""
 
-        if lib.is_hashable(key):
+        if not isinstance(key, slice) and lib.is_hashable(key):
             return self.__setitem_single__(key, value)
         key = self._expand_key(key)
 
@@ -121,10 +125,12 @@ class SliceDict(UserDict):
     def __getitem__(self, key):
         # scalar gives item, all other kinds of keys
         # return __class__ type instances (dict-likes)
-        try:
-            return super().__getitem__(key)
-        except TypeError:  # not hashable
-            pass
+        # Slices are hashable on Python 3.12+, but still select multiple keys.
+        if not isinstance(key, slice):
+            try:
+                return super().__getitem__(key)
+            except TypeError:  # not hashable
+                pass
 
         key = self._expand_key(key)
 
